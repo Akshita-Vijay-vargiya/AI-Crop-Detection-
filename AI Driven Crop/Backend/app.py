@@ -10,7 +10,7 @@ def create_app(config_name='default'):
     app.config.from_object(config[config_name])
     
     # Initialize extensions
-    CORS(app, resources={r"/*": {"origins": "*"}})
+    CORS(app, resources={r"/*": {"origins": app.config['CORS_ORIGINS']}})
     jwt = JWTManager(app)
     
     # MongoDB connection (ensure reliable SRV/TXT DNS on restricted Wi-Fi/hotspots)

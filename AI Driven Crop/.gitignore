@@ -21,6 +21,7 @@ env/
 # ML model weights / large files
 *.pkl
 *.h5
+!Backend/models/crop_disease_model_final.h5
 *.pt
 *.pth
 *.onnx

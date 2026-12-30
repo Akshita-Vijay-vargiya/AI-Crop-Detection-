@@ -55,7 +55,10 @@ function App() {
   }, [currentPage]);
 
   useEffect(() => {
-    fetch("http://127.0.0.1:5000/api")
+    const apiUrl = import.meta.env.VITE_API_URL;
+    if (!apiUrl) return;
+
+    fetch(apiUrl)
       .then((res) => res.json())
       .then((data) => {
         console.log("✅ Backend connected:", data);
