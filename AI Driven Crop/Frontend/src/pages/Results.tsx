@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, Share2, AlertTriangle, ChevronDown, ChevronUp, Scan, Leaf, Beaker, Shield } from 'lucide-react';
+import { Download, Share2, AlertTriangle, ChevronDown, ChevronUp, Scan, Leaf, Beaker, Shield, MessageSquare } from 'lucide-react';
 import type { DetectionResult } from '../App';
 import { TreatmentModal } from '../components/TreatmentModal';
 
 interface ResultsProps {
   result: DetectionResult | null;
   onNavigate: (page: string) => void;
+  onAskAgriMitra?: (scanId?: string | null) => void;
 }
 
-export function Results({ result, onNavigate }: ResultsProps) {
+export function Results({ result, onNavigate, onAskAgriMitra }: ResultsProps) {
   const { t } = useTranslation();
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [showTreatmentModal, setShowTreatmentModal] = useState(false);
@@ -98,7 +99,7 @@ export function Results({ result, onNavigate }: ResultsProps) {
                     <p className="text-gray-600">{t('results.detected_in')} {result.cropType}</p>
                   </div>
                   <span className={`px-3 py-1 rounded-full text-sm border ${getSeverityColor(result.severity)}`}>
-                    {result.severity} {t('results.severity')}
+                    {t(`results.severity_${result.severity.toLowerCase()}`, result.severity)} {t('results.severity')}
                   </span>
                 </div>
 
@@ -134,6 +135,17 @@ export function Results({ result, onNavigate }: ResultsProps) {
                     <Share2 className="size-5" />
                   </button>
                 </div>
+
+                {onAskAgriMitra && (
+                  <button
+                    type="button"
+                    onClick={() => onAskAgriMitra(result.scanId || null)}
+                    className="mt-3 w-full px-4 py-3 bg-green-800 text-white rounded-lg hover:bg-green-900 transition-colors flex items-center justify-center gap-2 font-medium shadow-sm"
+                  >
+                    <MessageSquare className="size-5" />
+                    <span>{t('results.ask_agrimitra', 'Ask AgriMitra About This Result')}</span>
+                  </button>
+                )}
               </div>
 
               {/* Symptoms */}

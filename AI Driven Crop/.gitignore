@@ -13,6 +13,8 @@ venv/
 env/
 .venv/
 .env
+.env.*
+!.env.example
 *.env.local
 *.env.*.local
 
@@ -64,6 +66,16 @@ docker/.env
 # ─── Misc ─────────────────────────────────────────────────────────────────────
 .pytest_cache/
 .mypy_cache/
+.vite/
+.cache/
+.coverage
 coverage/
 htmlcov/
 .tox/
+*.tsbuildinfo
+*.zip
+*.tar.gz
+*.tmp
+*.bak
+*.db
+*.sqlite

@@ -6,11 +6,18 @@ load_dotenv()
 
 class Config:
     SECRET_KEY = os.getenv('SECRET_KEY', 'your-secret-key-here')
-    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY', 'jwt-secret-key-here')
+    JWT_SECRET_KEY = os.getenv('JWT_SECRET_KEY') or os.getenv('JWT_SECRET', 'jwt-secret-key-here')
     JWT_ACCESS_TOKEN_EXPIRES = timedelta(hours=24)
     
     # MongoDB Configuration
     MONGO_URI = os.getenv('MONGO_URI', 'mongodb://localhost:27017/complete_ui_prompts')
+    MONGO_VECTOR_INDEX = os.getenv('MONGO_VECTOR_INDEX', 'knowledge_vector_index')
+    
+    # OpenAI / AgriMitra Configuration
+    OPENAI_API_KEY = os.getenv('OPENAI_API_KEY', '')
+    OPENAI_CHAT_MODEL = os.getenv('OPENAI_CHAT_MODEL', 'gpt-4o-mini')
+    OPENAI_EMBEDDING_MODEL = os.getenv('OPENAI_EMBEDDING_MODEL', 'text-embedding-3-small')
+    FRONTEND_URL = os.getenv('FRONTEND_URL', 'http://localhost:3000')
     
     # Weather API Configuration
     WEATHER_API_KEY = os.getenv('WEATHER_API_KEY')

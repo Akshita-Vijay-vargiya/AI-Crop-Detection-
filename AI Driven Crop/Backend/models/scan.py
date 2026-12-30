@@ -117,3 +117,36 @@ class Scan:
             "diseaseData": disease_data,
             "monthlyData": monthly_data
         }
+
+    def get_user_scans(self, user_id, page=1, limit=50):
+        user_obj_id = ObjectId(user_id)
+        match_query = {"user_id": user_obj_id}
+        total = self.collection.count_documents(match_query)
+        skip = (page - 1) * limit
+        cursor = (
+            self.collection.find(match_query)
+            .sort("timestamp", -1)
+            .skip(skip)
+            .limit(limit)
+        )
+        scans = []
+        for doc in cursor:
+            conf = doc.get("confidence", 0)
+            scans.append({
+                "id": str(doc["_id"]),
+                "disease": doc.get("disease", "Unknown"),
+                "crop": doc.get("crop", "Unknown"),
+                "date": doc.get("timestamp").isoformat() + "Z" if doc.get("timestamp") else "",
+                "severity": doc.get("severity", "None"),
+                "confidence": round(conf * 100) if conf <= 1.0 else round(conf),
+            })
+        pages = max(1, (total + limit - 1) // limit)
+        return {
+            "scans": scans,
+            "pagination": {
+                "page": page,
+                "limit": limit,
+                "total": total,
+                "pages": pages,
+            },
+        }

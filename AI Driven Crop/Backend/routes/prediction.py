@@ -7,7 +7,7 @@ from models.scan import Scan
 
 prediction_bp = Blueprint('prediction', __name__)
 
-ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'webp'}
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
@@ -51,6 +51,7 @@ def predict():
 
     # If user is logged in, save the scan to DB
     user_id = get_jwt_identity()
+    scan_id = None
     if user_id:
         scan_model = Scan(current_app.db)
         prediction_data = result["data"]
@@ -59,7 +60,7 @@ def predict():
         is_healthy = prediction_data.get("disease", "").lower() == "healthy"
         severity = "None" if is_healthy else "High"  # default to High if not healthy for now
         
-        scan_model.create_scan(
+        scan_id = scan_model.create_scan(
             user_id=user_id,
             crop=prediction_data.get("crop", crop_name),
             disease=prediction_data.get("disease", "Unknown"),
@@ -70,5 +71,6 @@ def predict():
     return jsonify({
         "status": "success",
         "prediction": result["data"],
-        "saved_image": filename
+        "saved_image": filename,
+        "scan_id": scan_id
     })

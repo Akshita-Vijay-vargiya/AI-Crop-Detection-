@@ -1,0 +1,146 @@
+[
+  {
+    "crop": "Potato",
+    "disease": "Early Blight",
+    "language": "en",
+    "source_name": "ICAR - Central Potato Research Institute (CPRI)",
+    "source_url": "https://cpri.icar.gov.in/",
+    "verified": true,
+    "content": "Early Blight of potato is caused by the fungus Alternaria solani. Typical symptoms appear first on older lower leaves as small dark-brown to black circular spots with concentric rings (target-board appearance). Severe infection causes yellowing (chlorosis) around lesions, premature leaf drop, and reduced tuber yield. Management includes planting healthy seed tubers, removing lower infected debris, avoiding overhead irrigation late in the day, practicing 2-3 year crop rotation with non-solanaceous crops, and consulting a local KVK or agricultural officer before applying approved fungicides."
+  },
+  {
+    "crop": "Potato",
+    "disease": "Late Blight",
+    "language": "en",
+    "source_name": "ICAR - Central Potato Research Institute (CPRI)",
+    "source_url": "https://cpri.icar.gov.in/",
+    "verified": true,
+    "content": "Late Blight of potato is caused by the oomycete Phytophthora infestans and spreads rapidly in cool, cloudy, and humid weather. Symptoms include water-soaked dark green to brown lesions on leaf tips and margins, often surrounded by a pale green halo, with white cottony growth on the underside of leaves in high humidity. Preventive practices include using disease-free seed tubers, earthing up properly to protect tubers, destroying cull piles and volunteer plants, and seeking local KVK guidance for timely protective sprays."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Early Blight",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Vegetable Research (IIVR)",
+    "source_url": "https://iivr.icar.gov.in/",
+    "verified": true,
+    "content": "Tomato Early Blight (Alternaria solani) produces dark brown spots with characteristic concentric rings on older leaves, along with yellowing and premature defoliation. Fruit and stems can also develop sunken dark lesions near the calyx. Farmers should prune heavily infected lower leaves, stake plants for better air circulation, mulch soil to prevent rain splash, water at the soil base, and rotate tomatoes away from potatoes and brinjal."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Tomato Yellow Leaf Curl Virus (TYLCV)",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Vegetable Research (IIVR)",
+    "source_url": "https://iivr.icar.gov.in/",
+    "verified": true,
+    "content": "Tomato Yellow Leaf Curl Virus (TYLCV) is transmitted by the whitefly (Bemisia tabaci). Infected plants show upward curling of leaf margins, yellowing between veins, reduced leaf size, stunted growth, and severe flower drop. Because viral infections have no chemical cure once established, management relies on uprooting and destroying infected plants early, using yellow sticky traps to monitor whiteflies, growing virus-tolerant hybrids, and consulting a local KVK for integrated vector management."
+  },
+  {
+    "crop": "Tomato",
+    "disease": "Septoria Leaf Spot",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Vegetable Research (IIVR)",
+    "source_url": "https://iivr.icar.gov.in/",
+    "verified": true,
+    "content": "Septoria Leaf Spot (Septoria lycopersici) causes numerous small circular spots with dark brown borders and tan-gray centers on lower tomato leaves after fruit set. Heavily spotted leaves turn yellow and drop, exposing fruit to sunscald. Control involves removing infected lower foliage, avoiding overhead watering, mulching around plant bases, cleaning tools and stakes, and rotating crops."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Common Rust",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Maize Research (IIMR)",
+    "source_url": "https://iimr.icar.gov.in/",
+    "verified": true,
+    "content": "Common Rust of maize/corn (Puccinia sorghi) is favored by cool to moderate temperatures and high humidity. It appears as small, elongated cinnamon-brown powdery pustules scattered on both upper and lower leaf surfaces, turning dark brown to black late in the season. Management includes planting rust-resistant maize hybrids, timely sowing, maintaining balanced nutrition, and consulting a local KVK if severe infection develops before tasseling."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Northern Leaf Blight",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Maize Research (IIMR)",
+    "source_url": "https://iimr.icar.gov.in/",
+    "verified": true,
+    "content": "Northern Corn Leaf Blight (Exserohilum turcicum) produces long, cigar-shaped grayish-green to tan lesions (2 to 15 cm) running parallel to leaf veins. Under humid conditions, dark fungal spores form on the lesions, reducing grain fill. Effective management includes selecting resistant hybrids, rotating maize with non-host crops like pulses or oilseeds, and managing infected crop residue after harvest."
+  },
+  {
+    "crop": "Corn",
+    "disease": "Gray Leaf Spot",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Maize Research (IIMR)",
+    "source_url": "https://iimr.icar.gov.in/",
+    "verified": true,
+    "content": "Gray Leaf Spot of maize (Cercospora zeae-maydis) causes narrow, rectangular tan to gray lesions strictly bounded by parallel leaf veins on lower leaves first. Prolonged dew and high humidity accelerate spread toward the ear leaf. Farmers should practice crop rotation, improve field drainage, avoid excessive plant density, and choose resistant hybrids."
+  },
+  {
+    "crop": "Rice",
+    "disease": "Rice Blast",
+    "language": "en",
+    "source_name": "ICAR - National Rice Research Institute (NRRI)",
+    "source_url": "https://nrri.icar.gov.in/",
+    "verified": true,
+    "content": "Rice Blast (Magnaporthe oryzae) can affect leaves, nodes, and panicles. Leaf blast symptoms are spindle-shaped or diamond-shaped spots with gray-white centers and dark brown margins; neck blast causes dark lesions at the panicle base leading to empty whiteheads. Management includes planting blast-resistant varieties, avoiding excessive nitrogen fertilizer, maintaining proper water management, and consulting the local KVK for timely action."
+  },
+  {
+    "crop": "Wheat",
+    "disease": "Wheat Leaf Rust (Brown Rust)",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Wheat and Barley Research (IIWBR)",
+    "source_url": "https://iiwbr.icar.gov.in/",
+    "verified": true,
+    "content": "Wheat Leaf Rust or Brown Rust (Puccinia triticina) shows small, round to oval orange-brown powdery pustules scattered irregularly on upper leaf surfaces. Heavy infection reduces grain weight and yield. Recommended management includes growing rust-resistant wheat varieties, timely sowing, avoiding excess nitrogen, and contacting a local KVK or state agricultural university for approved fungicide advisories when threshold levels appear."
+  },
+  {
+    "crop": "Wheat",
+    "disease": "Wheat Stripe Rust (Yellow Rust)",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Wheat and Barley Research (IIWBR)",
+    "source_url": "https://iiwbr.icar.gov.in/",
+    "verified": true,
+    "content": "Wheat Stripe Rust or Yellow Rust (Puccinia striiformis) thrives in cool, moist conditions and appears as bright yellow-orange pustules arranged in narrow stripes along leaf veins. Early detection in cool northern plains is critical to prevent rapid spread. Farmers should sow recommended resistant cultivars, monitor fields regularly in winter, and consult local KVK experts for region-specific management."
+  },
+  {
+    "crop": "Wheat",
+    "disease": "Powdery Mildew",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Wheat and Barley Research (IIWBR)",
+    "source_url": "https://iiwbr.icar.gov.in/",
+    "verified": true,
+    "content": "Powdery Mildew of wheat (Blumeria graminis) appears as white to grayish powdery fungal patches on upper leaf surfaces and leaf sheaths, later turning dull gray with small dark specks. It is favored by dense canopies, high humidity, and excessive nitrogen. Prevention includes balanced NPK fertilization, avoiding overly dense seeding, and planting resistant varieties."
+  },
+  {
+    "crop": "Cotton",
+    "disease": "Cotton Leaf Curl Virus (CLCuV)",
+    "language": "en",
+    "source_name": "ICAR - Central Institute for Cotton Research (CICR)",
+    "source_url": "https://cicr.org.in/",
+    "verified": true,
+    "content": "Cotton Leaf Curl Virus (CLCuV) is spread by whiteflies (Bemisia tabaci). Symptoms include upward or downward curling of leaves, thickened dark green veins on the underside, and small cup-like leaf outgrowths (enations), resulting in stunted growth and fewer bolls. Management requires growing tolerant cotton hybrids, removing weed hosts around field bunds, monitoring whiteflies with yellow sticky traps, and following KVK/CICR integrated pest management."
+  },
+  {
+    "crop": "Cotton",
+    "disease": "Bacterial Blight",
+    "language": "en",
+    "source_name": "ICAR - Central Institute for Cotton Research (CICR)",
+    "source_url": "https://cicr.org.in/",
+    "verified": true,
+    "content": "Cotton Bacterial Blight (Xanthomonas citri pv. malvacearum) produces angular, water-soaked spots bounded by leaf veins that turn dark brown to black, and can also cause black arm lesions on stems and sunken lesions on bolls. Use acid-delinted, disease-free seed, avoid working in wet fields, destroy infected crop residue after harvest, and follow crop rotation."
+  },
+  {
+    "crop": "Bell Pepper",
+    "disease": "Bacterial Spot",
+    "language": "en",
+    "source_name": "ICAR - Indian Institute of Vegetable Research (IIVR)",
+    "source_url": "https://iivr.icar.gov.in/",
+    "verified": true,
+    "content": "Bacterial Spot of bell pepper (Xanthomonas spp.) causes small water-soaked spots on leaves that turn dark brown or black with yellow halos, leading to premature leaf drop and raised scab-like spots on fruits. Management includes using certified disease-free seed, avoiding overhead irrigation, practicing 2-3 year crop rotation, and consulting a local KVK for copper-based preventive guidance."
+  },
+  {
+    "crop": "General",
+    "disease": "General Crop Health and Disease Prevention",
+    "language": "en",
+    "source_name": "ICAR - Krishi Vigyan Kendra (KVK) Portal",
+    "source_url": "https://kvk.icar.gov.in/",
+    "verified": true,
+    "content": "General crop disease prevention and plant health improvement depend on integrated practices: use certified disease-free and resistant varieties, test soil and apply balanced NPK and organic compost rather than excess nitrogen, irrigate at the root zone in the morning so foliage dries quickly, maintain proper plant spacing for airflow, practice crop rotation, remove infected plant debris early, and consult your nearest Krishi Vigyan Kendra (KVK) before applying chemical pesticides."
+  }
+]

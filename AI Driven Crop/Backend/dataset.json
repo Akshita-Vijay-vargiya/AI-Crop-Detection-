@@ -1394,5 +1394,441 @@
       "Balanced NPK fertilization",
       "Use resistant varieties"
     ]
+  },
+  {
+    "id": 51,
+    "name": "Bell Pepper",
+    "scientific_name": "Capsicum annuum",
+    "disease": "Bacterial Spot",
+    "confidence": 0.92,
+    "common_symptoms": [
+      "Small water-soaked spots on leaves that turn dark brown or black",
+      "Yellow halos around leaf lesions leading to premature leaf drop",
+      "Raised scab-like spots on pepper fruits"
+    ],
+    "immediate_action": [
+      "Remove and destroy severely infected leaves and plants",
+      "Avoid working in the field when foliage is wet",
+      "Stop overhead watering immediately"
+    ],
+    "organic_solution": [
+      "Copper-based organic bactericide spray",
+      "Neem oil spray to reduce secondary spread",
+      "Bacillus subtilis biological fungicide application"
+    ],
+    "chemical_solution": [
+      "Fixed copper hydroxide mixed with mancozeb",
+      "Copper oxychloride protective spray"
+    ],
+    "preventive_measures": [
+      "Use certified disease-free seeds and resistant varieties",
+      "Practice 2-3 year crop rotation away from peppers and tomatoes",
+      "Maintain wide spacing for rapid leaf drying"
+    ]
+  },
+  {
+    "id": 52,
+    "name": "Bell Pepper",
+    "scientific_name": "Capsicum annuum",
+    "disease": "Healthy",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "None - leaves are uniformly green and free of lesions"
+    ],
+    "immediate_action": [
+      "Continue regular monitoring and balanced irrigation"
+    ],
+    "organic_solution": [
+      "Maintain soil health with compost and mulching"
+    ],
+    "chemical_solution": [
+      "None required"
+    ],
+    "preventive_measures": [
+      "Water at the soil base to keep foliage dry",
+      "Ensure good airflow between plants",
+      "Inspect undersides of leaves weekly for pests"
+    ]
+  },
+  {
+    "id": 53,
+    "name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "disease": "Late Blight",
+    "confidence": 0.94,
+    "common_symptoms": [
+      "Large dark green to brown water-soaked blotches on leaves",
+      "White fuzzy fungal-like growth on leaf undersides in humid weather",
+      "Firm dark brown greasy lesions on stems and fruits"
+    ],
+    "immediate_action": [
+      "Remove and bag infected foliage and plants immediately",
+      "Avoid overhead irrigation and improve canopy airflow",
+      "Apply protective fungicide before cool, wet weather spreads disease"
+    ],
+    "organic_solution": [
+      "Copper-based organic fungicide spray",
+      "Bordeaux mixture applied preventively"
+    ],
+    "chemical_solution": [
+      "Chlorothalonil or mancozeb protective spray",
+      "Metalaxyl or mandipropamid fungicide for active outbreaks",
+      "Azoxystrobin as part of a rotating program"
+    ],
+    "preventive_measures": [
+      "Plant late-blight-resistant tomato varieties",
+      "Space plants widely and stake for airflow",
+      "Destroy volunteer tomato and potato plants nearby"
+    ]
+  },
+  {
+    "id": 54,
+    "name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "disease": "Leaf Mold",
+    "confidence": 0.91,
+    "common_symptoms": [
+      "Pale green to yellow spots on the upper surface of older leaves",
+      "Olive-green to grayish-purple velvety mold on the leaf undersides",
+      "Leaves curl, wither, and drop prematurely in high humidity"
+    ],
+    "immediate_action": [
+      "Reduce humidity and increase ventilation around plants",
+      "Remove affected lower leaves to improve airflow",
+      "Water only at the soil level early in the day"
+    ],
+    "organic_solution": [
+      "Copper-based organic fungicide spray",
+      "Potassium bicarbonate foliar spray",
+      "Neem oil spray for early-stage management"
+    ],
+    "chemical_solution": [
+      "Chlorothalonil fungicide",
+      "Mancozeb or difenoconazole spray"
+    ],
+    "preventive_measures": [
+      "Choose leaf-mold-resistant tomato cultivars",
+      "Avoid crowding plants, especially in greenhouses",
+      "Sanitize plant stakes and structures between seasons"
+    ]
+  },
+  {
+    "id": 55,
+    "name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "disease": "Spider Mites (Two-Spotted Spider Mite)",
+    "confidence": 0.90,
+    "common_symptoms": [
+      "Tiny yellow or pale stippling dots across upper leaf surfaces",
+      "Fine silky webbing on leaf undersides and stems",
+      "Bronzing, drying, and curling of heavily infested leaves"
+    ],
+    "immediate_action": [
+      "Spray plant undersides with a strong stream of water to dislodge mites",
+      "Prune and discard heavily webbed, damaged leaves",
+      "Isolate severely infested plants to prevent spread"
+    ],
+    "organic_solution": [
+      "Insecticidal soap spray targeting leaf undersides",
+      "Neem oil or horticultural oil spray every 5-7 days",
+      "Release predatory mites (Phytoseiulus persimilis)"
+    ],
+    "chemical_solution": [
+      "Abamectin or spiromesifen miticide",
+      "Bifenazate targeted acaricide (avoid broad-spectrum pyrethroids)"
+    ],
+    "preventive_measures": [
+      "Keep plants well watered to reduce drought stress",
+      "Control dust and weeds around tomato beds",
+      "Inspect leaf undersides regularly during hot, dry weather"
+    ]
+  },
+  {
+    "id": 56,
+    "name": "Tomato",
+    "scientific_name": "Solanum lycopersicum",
+    "disease": "Tomato Mosaic Virus (ToMV)",
+    "confidence": 0.91,
+    "common_symptoms": [
+      "Light and dark green mottled mosaic pattern on leaves",
+      "Distorted, curled, or fern-like narrowed leaflets",
+      "Reduced fruit set with occasional yellow mottling or internal browning"
+    ],
+    "immediate_action": [
+      "Remove and destroy infected plants immediately (no chemical cure exists)",
+      "Wash hands and disinfect tools with 10% bleach or milk solution after handling",
+      "Avoid touching healthy plants after handling infected ones"
+    ],
+    "organic_solution": [
+      "Strict sanitation and removal of infected plant debris",
+      "Skim milk spray on tools to help inactivate virus particles"
+    ],
+    "chemical_solution": [
+      "No chemical treatment cures viral infections; focus on sanitation and prevention"
+    ],
+    "preventive_measures": [
+      "Plant ToMV-resistant tomato varieties",
+      "Use certified virus-free seeds and transplants",
+      "Rotate crops and do not use tobacco near tomato plants"
+    ]
+  },
+  {
+    "id": 57,
+    "name": "Corn",
+    "scientific_name": "Zea mays",
+    "disease": "Common Rust",
+    "confidence": 0.94,
+    "common_symptoms": [
+      "Small cinnamon-brown powdery pustules scattered on both upper and lower leaf surfaces",
+      "Pustules turn dark brown to black as the plant matures",
+      "Yellowing and premature drying of heavily infected leaves"
+    ],
+    "immediate_action": [
+      "Monitor upper and lower leaves for rapid pustule spread",
+      "Apply foliar fungicide if infection appears before tasseling on susceptible hybrids",
+      "Avoid overhead irrigation during humid evenings"
+    ],
+    "organic_solution": [
+      "Neem oil or sulfur-based organic fungicide spray",
+      "Remove and compost heavily infected lower leaves in small plots"
+    ],
+    "chemical_solution": [
+      "Azoxystrobin or pyraclostrobin (strobilurin) fungicide",
+      "Propiconazole or tebuconazole (triazole) foliar spray"
+    ],
+    "preventive_measures": [
+      "Plant rust-resistant corn hybrids",
+      "Plant early in the season to avoid peak spore loads",
+      "Maintain balanced soil fertility and proper plant spacing"
+    ]
+  },
+  {
+    "id": 58,
+    "name": "Corn",
+    "scientific_name": "Zea mays",
+    "disease": "Gray Leaf Spot",
+    "confidence": 0.92,
+    "common_symptoms": [
+      "Narrow rectangular tan to gray lesions bounded by leaf veins",
+      "Lesions coalesce to blight large sections of lower leaves first",
+      "Reduced photosynthesis leading to poor ear fill and stalk lodging"
+    ],
+    "immediate_action": [
+      "Scout lower leaves at tasseling/silking stage for rectangular lesions",
+      "Apply recommended foliar fungicide if lesions reach the ear leaf early",
+      "Improve field drainage and reduce prolonged leaf wetness"
+    ],
+    "organic_solution": [
+      "Copper-based organic fungicide applied preventively",
+      "Bacillus subtilis bio-fungicide spray"
+    ],
+    "chemical_solution": [
+      "Azoxystrobin + propiconazole combination fungicide",
+      "Pyraclostrobin or trifloxystrobin foliar application"
+    ],
+    "preventive_measures": [
+      "Rotate corn with soybeans or other non-host crops for 1-2 years",
+      "Incorporate or manage infected corn residue after harvest",
+      "Select hybrids with strong Gray Leaf Spot resistance ratings"
+    ]
+  },
+  {
+    "id": 59,
+    "name": "Corn",
+    "scientific_name": "Zea mays",
+    "disease": "Northern Leaf Blight",
+    "confidence": 0.93,
+    "common_symptoms": [
+      "Long cigar-shaped grayish-green to tan lesions (2-15 cm) parallel to leaf margins",
+      "Dark olive-green fungal spores visible on lesions in humid weather",
+      "Premature leaf death progressing from lower to upper canopy"
+    ],
+    "immediate_action": [
+      "Apply foliar fungicide promptly if lesions appear near the ear leaf before grain fill",
+      "Avoid excessive nitrogen fertilization",
+      "Remove severely blighted leaves in small garden plots"
+    ],
+    "organic_solution": [
+      "Copper hydroxide or neem oil preventive spray",
+      "Trichoderma-based bio-fungicide soil and foliar support"
+    ],
+    "chemical_solution": [
+      "Mancozeb or chlorothalonil protective fungicide",
+      "Azoxystrobin or propiconazole systemic fungicide"
+    ],
+    "preventive_measures": [
+      "Use Northern Leaf Blight resistant hybrids",
+      "Rotate away from corn for at least 1-2 seasons",
+      "Plow under or remove infected crop residue after harvest"
+    ]
+  },
+  {
+    "id": 60,
+    "name": "Corn",
+    "scientific_name": "Zea mays",
+    "disease": "Healthy",
+    "confidence": 0.96,
+    "common_symptoms": [
+      "None - leaves are uniformly green with no rust pustules or blight lesions"
+    ],
+    "immediate_action": [
+      "Continue routine scouting and balanced irrigation"
+    ],
+    "organic_solution": [
+      "Maintain soil organic matter with compost and cover crops"
+    ],
+    "chemical_solution": [
+      "None required"
+    ],
+    "preventive_measures": [
+      "Follow balanced NPK fertilization and timely weed control",
+      "Maintain proper row spacing for airflow",
+      "Practice annual crop rotation"
+    ]
+  },
+  {
+    "id": 61,
+    "name": "Rice",
+    "scientific_name": "Oryza sativa",
+    "disease": "Healthy (Arborio Grain Variety)",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "Identified as Arborio rice grain variety - no foliar disease detected"
+    ],
+    "immediate_action": [
+      "Store grain in a cool, dry, airtight container below 14% moisture"
+    ],
+    "organic_solution": [
+      "Use neem leaves or food-grade diatomaceous earth for natural storage pest protection"
+    ],
+    "chemical_solution": [
+      "None required for healthy grain"
+    ],
+    "preventive_measures": [
+      "Keep storage area clean, dry, and ventilated",
+      "Inspect periodically for storage weevils or moisture"
+    ]
+  },
+  {
+    "id": 62,
+    "name": "Rice",
+    "scientific_name": "Oryza sativa",
+    "disease": "Healthy (Basmati Grain Variety)",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "Identified as Basmati rice grain variety - no foliar disease detected"
+    ],
+    "immediate_action": [
+      "Store grain in a cool, dry, airtight container below 14% moisture"
+    ],
+    "organic_solution": [
+      "Use neem leaves or food-grade diatomaceous earth for natural storage pest protection"
+    ],
+    "chemical_solution": [
+      "None required for healthy grain"
+    ],
+    "preventive_measures": [
+      "Keep storage area clean, dry, and ventilated",
+      "Inspect periodically for storage weevils or moisture"
+    ]
+  },
+  {
+    "id": 63,
+    "name": "Rice",
+    "scientific_name": "Oryza sativa",
+    "disease": "Healthy (Ipsala Grain Variety)",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "Identified as Ipsala rice grain variety - no foliar disease detected"
+    ],
+    "immediate_action": [
+      "Store grain in a cool, dry, airtight container below 14% moisture"
+    ],
+    "organic_solution": [
+      "Use neem leaves or food-grade diatomaceous earth for natural storage pest protection"
+    ],
+    "chemical_solution": [
+      "None required for healthy grain"
+    ],
+    "preventive_measures": [
+      "Keep storage area clean, dry, and ventilated",
+      "Inspect periodically for storage weevils or moisture"
+    ]
+  },
+  {
+    "id": 64,
+    "name": "Rice",
+    "scientific_name": "Oryza sativa",
+    "disease": "Healthy (Jasmine Grain Variety)",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "Identified as Jasmine rice grain variety - no foliar disease detected"
+    ],
+    "immediate_action": [
+      "Store grain in a cool, dry, airtight container below 14% moisture"
+    ],
+    "organic_solution": [
+      "Use neem leaves or food-grade diatomaceous earth for natural storage pest protection"
+    ],
+    "chemical_solution": [
+      "None required for healthy grain"
+    ],
+    "preventive_measures": [
+      "Keep storage area clean, dry, and ventilated",
+      "Inspect periodically for storage weevils or moisture"
+    ]
+  },
+  {
+    "id": 65,
+    "name": "Rice",
+    "scientific_name": "Oryza sativa",
+    "disease": "Healthy (Karacadag Grain Variety)",
+    "confidence": 0.95,
+    "common_symptoms": [
+      "Identified as Karacadag rice grain variety - no foliar disease detected"
+    ],
+    "immediate_action": [
+      "Store grain in a cool, dry, airtight container below 14% moisture"
+    ],
+    "organic_solution": [
+      "Use neem leaves or food-grade diatomaceous earth for natural storage pest protection"
+    ],
+    "chemical_solution": [
+      "None required for healthy grain"
+    ],
+    "preventive_measures": [
+      "Keep storage area clean, dry, and ventilated",
+      "Inspect periodically for storage weevils or moisture"
+    ]
+  },
+  {
+    "id": 66,
+    "name": "Wheat",
+    "scientific_name": "Triticum aestivum",
+    "disease": "Powdery Mildew",
+    "confidence": 0.93,
+    "common_symptoms": [
+      "White to grayish powdery fungal patches on upper leaf surfaces and sheaths",
+      "Patches later turn dull gray or brown with tiny black fruiting bodies",
+      "Yellowing and premature senescence of lower leaves"
+    ],
+    "immediate_action": [
+      "Apply a recommended triazole or strobilurin foliar fungicide if disease reaches upper leaves",
+      "Avoid excessive nitrogen top-dressing",
+      "Monitor dense canopy areas with high humidity"
+    ],
+    "organic_solution": [
+      "Wettable sulfur spray at early infection stage",
+      "Neem oil or potassium bicarbonate foliar application"
+    ],
+    "chemical_solution": [
+      "Propiconazole or tebuconazole fungicide spray",
+      "Azoxystrobin + cyproconazole foliar treatment"
+    ],
+    "preventive_measures": [
+      "Sow powdery-mildew-resistant wheat varieties",
+      "Avoid overly dense seeding rates to maintain canopy airflow",
+      "Use balanced NPK fertilization without excess nitrogen"
+    ]
   }
 ]

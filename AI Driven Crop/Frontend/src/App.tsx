@@ -9,10 +9,15 @@ import {MandiRates} from "./pages/MandiRates";   // ✅ FIXED: no curly braces
 import { HowItWorks } from "./pages/HowItWorks";
 import { Dashboard } from "./pages/Dashboard";
 import { Login } from "./pages/Login";
+import { DiseaseRisk } from "./pages/DiseaseRisk";
+import { FarmManagement } from "./pages/FarmManagement";
+import { GovernmentSchemes } from "./pages/GovernmentSchemes";
+import { FloatingAgriMitra } from "./components/chat/FloatingAgriMitra";
 // import { Signup } from "./pages/Signup";
 // import { ForgotPassword } from "./pages/ForgotPassword";
 
 export type DetectionResult = {
+  scanId?: string | null;
   diseaseName: string;
   confidence: number;
   severity: "Low" | "Medium" | "High";
@@ -31,11 +36,19 @@ export type DetectionResult = {
 function App() {
   const [currentPage, setCurrentPage] = useState("landing");
   const [detectionResult, setDetectionResult] = useState<DetectionResult | null>(null);
+  const [chatScanId, setChatScanId] = useState<string | null>(null);
+  const [chatOpen, setChatOpen] = useState(false);
+  const [riskPrefill, setRiskPrefill] = useState<{
+    city?: string;
+    crop?: string;
+    farmName?: string;
+    needsCityPrompt?: boolean;
+  } | null>(null);
 
   // Enforce authentication for protected pages
   useEffect(() => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    const protectedPages = ["dashboard", "detect", "results", "weather", "mandi"];
+    const protectedPages = ["dashboard", "detect", "results", "weather", "mandi", "risk", "farms", "schemes"];
     if (protectedPages.includes(currentPage) && !token) {
       setCurrentPage("login");
     }
@@ -57,9 +70,24 @@ function App() {
     setCurrentPage("results");
   };
 
+  const handleAskAgriMitra = (scanId: string | null = null) => {
+    const token = localStorage.getItem("token") || sessionStorage.getItem("token");
+    if (!token) {
+      setCurrentPage("login");
+      return;
+    }
+    setChatScanId(scanId || null);
+    setChatOpen(true);
+  };
+
+  const handleOpenDiseaseRisk = (prefill: any = null) => {
+    setRiskPrefill(prefill);
+    setCurrentPage("risk");
+  };
+
   const renderPage = () => {
     const token = localStorage.getItem("token") || sessionStorage.getItem("token");
-    const protectedPages = ["dashboard", "detect", "results", "weather", "mandi"];
+    const protectedPages = ["dashboard", "detect", "results", "weather", "mandi", "risk", "farms", "schemes"];
 
     if (protectedPages.includes(currentPage) && !token) {
       return <Login onNavigate={setCurrentPage} />;
@@ -71,7 +99,7 @@ function App() {
       case "login":
         return <Login onNavigate={setCurrentPage} />;
       case "dashboard":
-        return <Dashboard onNavigate={setCurrentPage} />;
+        return <Dashboard onNavigate={setCurrentPage} onAskAgriMitra={handleAskAgriMitra} />;
       case "detect":
         return (
           <DiseaseDetection
@@ -80,9 +108,34 @@ function App() {
           />
         );
       case "results":
-        return <Results result={detectionResult} onNavigate={setCurrentPage} />;
+        return (
+          <Results
+            result={detectionResult}
+            onNavigate={setCurrentPage}
+            onAskAgriMitra={handleAskAgriMitra}
+          />
+        );
       case "weather":
         return <Weather onNavigate={setCurrentPage} />;
+      case "risk":
+        return (
+          <DiseaseRisk
+            onNavigate={setCurrentPage}
+            onAskAgriMitra={handleAskAgriMitra}
+            prefill={riskPrefill}
+            onClearPrefill={() => setRiskPrefill(null)}
+          />
+        );
+      case "farms":
+        return (
+          <FarmManagement
+            onNavigate={setCurrentPage}
+            onOpenDiseaseRisk={handleOpenDiseaseRisk}
+            onAskAgriMitra={handleAskAgriMitra}
+          />
+        );
+      case "schemes":
+        return <GovernmentSchemes onNavigate={setCurrentPage} />;
       case "mandi":
         return <MandiRates onNavigate={setCurrentPage} />;   // ✅ pass onNavigate if defined
       case "how-it-works":
@@ -97,6 +150,14 @@ function App() {
       <Header currentPage={currentPage} onNavigate={setCurrentPage} />
       <main className="flex-1">{renderPage()}</main>
       <Footer onNavigate={setCurrentPage} currentPage={currentPage} />
+      <FloatingAgriMitra
+        isOpen={chatOpen}
+        onToggle={() => setChatOpen((prev) => !prev)}
+        onClose={() => setChatOpen(false)}
+        scanId={chatScanId}
+        onClearScanId={() => setChatScanId(null)}
+        onRequireLogin={() => setCurrentPage("login")}
+      />
     </div>
   );
 }

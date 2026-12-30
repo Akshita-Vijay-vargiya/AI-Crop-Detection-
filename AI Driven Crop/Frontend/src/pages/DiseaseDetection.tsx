@@ -104,16 +104,22 @@ export function DiseaseDetection({ onDetectionComplete, onNavigate }: DiseaseDet
 
       const res = await apiClient.post("/predict", formData, {
         headers: { "Content-Type": "multipart/form-data" },
+        timeout: 60000,
       });
 
       const prediction = res.data.prediction;
       const result: DetectionResult = {
+        scanId: res.data.scan_id || null,
         diseaseName: prediction.disease,
         confidence: Math.round(prediction.confidence * 100),
         severity: prediction.confidence > 0.9 ? "High" : "Medium",
         cropType: prediction.crop,
         image: selectedImage,
-        description: `Detected ${prediction.disease} in ${prediction.crop}.`,
+        description: t('results.detected_summary', {
+          disease: prediction.disease,
+          crop: prediction.crop,
+          defaultValue: `Detected ${prediction.disease} in ${prediction.crop}.`,
+        }),
         symptoms: prediction.common_symptoms,
         treatments: {
           immediate: prediction.immediate_action,
@@ -124,9 +130,10 @@ export function DiseaseDetection({ onDetectionComplete, onNavigate }: DiseaseDet
       };
 
       onDetectionComplete(result);
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
-      alert("Prediction failed. Please check backend logs.");
+      const msg = err?.response?.data?.error || err?.message || "Prediction failed. Please check backend logs.";
+      alert(msg);
     } finally {
       setIsAnalyzing(false);
     }

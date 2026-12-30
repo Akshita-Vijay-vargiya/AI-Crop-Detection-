@@ -5,6 +5,7 @@ import {
   Droplets,
   MapPin,
   AlertTriangle,
+  ShieldAlert,
 } from "lucide-react";
 import {
   LineChart,
@@ -69,7 +70,18 @@ export function Weather({ onNavigate }: WeatherProps) {
       <div className="container mx-auto px-4 max-w-6xl">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-gray-900 mb-4">{t('weather.title', 'Weather Dashboard')}</h1>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <h1 className="text-gray-900">{t('weather.title', 'Weather Dashboard')}</h1>
+            <button
+              type="button"
+              onClick={() => onNavigate("risk")}
+              style={{ backgroundColor: "#15803d", color: "#ffffff" }}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium hover:opacity-95 transition-opacity shadow-sm"
+            >
+              <ShieldAlert className="size-4" />
+              <span>{t('weather.open_risk', 'Disease Risk Advisory')}</span>
+            </button>
+          </div>
           <p className="text-xl text-gray-600 mb-6">
             {t('weather.subtitle', 'Real-time weather data and crop-specific farming advice')}
           </p>
@@ -99,6 +111,9 @@ export function Weather({ onNavigate }: WeatherProps) {
               <option value="apple">{t('weather.crops.apple', 'Apple')}</option>
               <option value="rice">{t('weather.crops.rice', 'Rice')}</option>
               <option value="cotton">{t('weather.crops.cotton', 'Cotton')}</option>
+              <option value="wheat">{t('weather.crops.wheat', 'Wheat')}</option>
+              <option value="corn">{t('weather.crops.corn', 'Corn')}</option>
+              <option value="bell_pepper">{t('weather.crops.bell_pepper', 'Bell Pepper')}</option>
             </select>
           </div>
         </div>

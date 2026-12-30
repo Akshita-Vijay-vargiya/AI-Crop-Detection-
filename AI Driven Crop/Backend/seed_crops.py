@@ -8,7 +8,7 @@ load_dotenv()
 def seed_crops():
     """Seed the database with sample crop data"""
     client = MongoClient(os.getenv('MONGO_URI', 'mongodb://localhost:27017/complete_ui_prompts'))
-    db = client.get_database()
+    db = client.get_default_database(default='ai_crop_detection')
     
     # Sample crops data
     sample_crops = [

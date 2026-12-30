@@ -9,6 +9,11 @@ import {
   Eye,
   Leaf,
   LogOut,
+  MessageSquare,
+  ShieldAlert,
+  Tractor,
+  Landmark,
+  X,
 } from "lucide-react";
 import {
   PieChart,
@@ -26,9 +31,14 @@ import {
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import apiClient from "../services/apiClient";
+import { getRiskHistory } from "../services/riskService";
+import { getFarmCrops, getFarms } from "../services/farmService";
+import { getSchemes, getBookmarkedSchemes, getApplications } from "../services/schemeService";
+import { localizeCrop } from "../utils/riskLocalization";
 
 interface DashboardProps {
   onNavigate: (page: string) => void;
+  onAskAgriMitra?: (scanId?: string | null) => void;
 }
 
 interface User {
@@ -50,10 +60,63 @@ interface DashboardStats {
   monthlyData: any[];
 }
 
-export function Dashboard({ onNavigate }: DashboardProps) {
+export function Dashboard({ onNavigate, onAskAgriMitra }: DashboardProps) {
   const { t } = useTranslation();
   const [user, setUser] = useState<User | null>(null);
   const [dashboardData, setDashboardData] = useState<DashboardStats | null>(null);
+  const [latestRisk, setLatestRisk] = useState<any>(null);
+  const [schemesSummary, setSchemesSummary] = useState<{
+    total: number;
+    saved: number;
+    applications: number;
+  }>({ total: 0, saved: 0, applications: 0 });
+  const [allScansOpen, setAllScansOpen] = useState(false);
+  const [allScans, setAllScans] = useState<any[]>([]);
+  const [allScansLoading, setAllScansLoading] = useState(false);
+  const [allScansError, setAllScansError] = useState("");
+  const [allScansPage, setAllScansPage] = useState(1);
+  const [allScansTotalPages, setAllScansTotalPages] = useState(1);
+  const [allScansTotal, setAllScansTotal] = useState(0);
+
+  const loadAllScans = async (page = 1) => {
+    setAllScansOpen(true);
+    setAllScansLoading(true);
+    setAllScansError("");
+    try {
+      const res = await apiClient.get("/dashboard/scans", { params: { page, limit: 20 } });
+      setAllScans(res.data?.scans || []);
+      setAllScansPage(res.data?.pagination?.page || page);
+      setAllScansTotalPages(res.data?.pagination?.pages || 1);
+      setAllScansTotal(res.data?.pagination?.total || 0);
+    } catch (err: any) {
+      console.error("Failed to load all scans:", err);
+      const status = err?.response?.status;
+      setAllScansError(
+        status === 404
+          ? "Backend endpoint /api/dashboard/scans not found. Please stop any old Python backend process and restart run.py."
+          : err?.response?.data?.error || err?.message || "Failed to load scan history."
+      );
+      setAllScans(recentDetections);
+      setAllScansTotal(stats.totalScans || recentDetections.length);
+    } finally {
+      setAllScansLoading(false);
+    }
+  };
+  const [farmOverview, setFarmOverview] = useState<{
+    loading: boolean;
+    error: string;
+    totalFarms: number;
+    activeCycles: number;
+    totalAcres: number;
+    recentFarms: any[];
+  }>({
+    loading: true,
+    error: "",
+    totalFarms: 0,
+    activeCycles: 0,
+    totalAcres: 0,
+    recentFarms: [],
+  });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -61,17 +124,30 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     if (!token) {
       setUser(null); // guest mode
       setLoading(false);
+      setFarmOverview((prev) => ({ ...prev, loading: false }));
       return;
     }
     
-    // Fetch user and stats
+    // Fetch user, stats, risk history, and farm overview
     Promise.all([
       apiClient.get("/auth/me"),
-      apiClient.get("/dashboard/stats")
+      apiClient.get("/dashboard/stats"),
+      getRiskHistory(1, 1).catch(() => null),
+      getSchemes({ page: 1, limit: 1 }).catch(() => null),
+      getBookmarkedSchemes().catch(() => null),
+      getApplications(1, 1).catch(() => null),
     ])
-      .then(([userRes, statsRes]) => {
+      .then(([userRes, statsRes, riskRes, schemesRes, bookmarksRes, appsRes]) => {
         setUser(userRes.data.user || userRes.data);
         setDashboardData(statsRes.data);
+        if (riskRes?.assessments?.length) {
+          setLatestRisk(riskRes.assessments[0]);
+        }
+        setSchemesSummary({
+          total: schemesRes?.pagination?.total || 0,
+          saved: bookmarksRes?.bookmarks?.length || 0,
+          applications: appsRes?.pagination?.total || 0,
+        });
       })
       .catch((err) => {
         console.error("Error fetching dashboard data:", err);
@@ -79,6 +155,48 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       .finally(() => {
         setLoading(false);
       });
+
+    (async () => {
+      try {
+        const farmsRes = await getFarms({ page: 1, limit: 50 });
+        const farmList = farmsRes.farms || [];
+        let totalAcres = 0;
+        for (const f of farmList) {
+          const area = Number(f.area) || 0;
+          totalAcres += f.area_unit === "hectares" ? area * 2.47105 : area;
+        }
+        const cycleLists = await Promise.all(
+          farmList.map((f: any) =>
+            getFarmCrops(f._id, { status: "active", page: 1, limit: 50 })
+              .then((r) => r.crop_cycles || [])
+              .catch(() => [])
+          )
+        );
+        const activeCycles = cycleLists.reduce((acc, list) => acc + list.length, 0);
+        const recentFarms = [...farmList]
+          .sort(
+            (a, b) =>
+              new Date(b.updated_at || b.created_at || 0).getTime() -
+              new Date(a.updated_at || a.created_at || 0).getTime()
+          )
+          .slice(0, 3);
+
+        setFarmOverview({
+          loading: false,
+          error: "",
+          totalFarms: farmList.length,
+          activeCycles,
+          totalAcres: Math.round(totalAcres * 100) / 100,
+          recentFarms,
+        });
+      } catch (err: any) {
+        setFarmOverview((prev) => ({
+          ...prev,
+          loading: false,
+          error: err?.message || "Failed to load farm overview",
+        }));
+      }
+    })();
   }, []);
 
   const logout = () => {
@@ -210,7 +328,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           {/* Quick Actions */}
           <div className="bg-gradient-to-br from-green-600 to-green-800 rounded-xl shadow-xl p-8 mb-8 text-white">
             <h2 className="mb-6">{t("dashboard.quick_actions")}</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               <button
                 onClick={() => onNavigate("detect")}
                 className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6 hover:bg-white/20 transition-all text-left group"
@@ -218,6 +336,14 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 <Scan className="size-8 mb-3 group-hover:scale-110 transition-transform" />
                 <div className="mb-2">{t("dashboard.new_detection")}</div>
                 <div className="text-sm text-green-100">{t("dashboard.upload_crop_image")}</div>
+              </button>
+              <button
+                onClick={() => (onAskAgriMitra ? onAskAgriMitra(null) : onNavigate("agrimitra"))}
+                className="bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg p-6 hover:bg-white/20 transition-all text-left group"
+              >
+                <MessageSquare className="size-8 mb-3 group-hover:scale-110 transition-transform" />
+                <div className="mb-2">{t("dashboard.ask_agrimitra", "Ask AgriMitra AI")}</div>
+                <div className="text-sm text-green-100">{t("dashboard.ask_agrimitra_desc", "Chat with AI farmer assistant")}</div>
               </button>
               <button
                 onClick={() => onNavigate("weather")}
@@ -243,8 +369,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   <div className="flex items-center justify-between mb-6">
     <h2 className="text-gray-900">{t("dashboard.recent_detections")}</h2>
     <button
-      onClick={() => onNavigate("detect")}
-      className="text-sm text-green-600 hover:text-green-700"
+      type="button"
+      onClick={() => loadAllScans(1)}
+      className="text-sm text-green-600 hover:text-green-700 font-medium cursor-pointer"
     >
       {t("dashboard.view_all")}
     </button>
@@ -298,6 +425,15 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
 
         {/* Action button */}
+        <button
+          type="button"
+          onClick={() => onAskAgriMitra?.(detection.id)}
+          className="px-3 py-1.5 bg-green-600 text-white text-xs rounded-lg hover:bg-green-700 transition-colors flex items-center gap-1.5"
+          title={t("results.ask_agrimitra", "Ask AgriMitra About This Result")}
+        >
+          <MessageSquare className="size-3.5" />
+          <span className="hidden sm:inline">{t("nav.agrimitra", "AgriMitra")}</span>
+        </button>
         <button className="p-2 hover:bg-white rounded-lg transition-colors">
           <Eye className="size-5 text-gray-600" />
         </button>
@@ -305,6 +441,163 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     )))}
   </div>
 </div>
+          {/* Farm Overview Widget */}
+          <div className="bg-white rounded-xl shadow-lg border border-green-100 p-6 mb-8">
+            <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <div className="flex items-center gap-3">
+                <div
+                  style={{ backgroundColor: "#dcfce7", color: "#15803d" }}
+                  className="p-3 rounded-xl"
+                >
+                  <Tractor className="size-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-semibold text-gray-900">
+                    {t("dashboard.farm_overview_title", "Farm Overview")}
+                  </h2>
+                  <p className="text-xs text-gray-500">
+                    {t("dashboard.farm_overview_subtitle", "Live summary from your saved farms and crop cycles")}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigate("farms")}
+                style={{ backgroundColor: "#15803d", color: "#ffffff" }}
+                className="px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-95 transition-opacity"
+              >
+                {t("dashboard.manage_farms_btn", "Manage My Farms")}
+              </button>
+            </div>
+
+            {farmOverview.loading ? (
+              <p className="text-sm text-gray-500">{t("farms.loading", "Loading farms...")}</p>
+            ) : farmOverview.error ? (
+              <p className="text-sm text-red-600">{farmOverview.error}</p>
+            ) : farmOverview.totalFarms === 0 ? (
+              <p className="text-sm text-gray-500">
+                {t("farms.empty_state", "No farms added yet. Add your first farm to start managing your crops.")}
+              </p>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-green-50/70">
+                    <div className="text-xs text-gray-600">{t("farms.summary.total_farms", "Total Farms")}</div>
+                    <div className="text-2xl font-bold text-gray-900">{farmOverview.totalFarms}</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-green-50/70">
+                    <div className="text-xs text-gray-600">{t("farms.summary.active_cycles", "Active Crop Cycles")}</div>
+                    <div className="text-2xl font-bold text-green-700">{farmOverview.activeCycles}</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-green-50/70">
+                    <div className="text-xs text-gray-600">{t("farms.summary.total_area", "Total Land Area")}</div>
+                    <div className="text-2xl font-bold text-gray-900">
+                      {farmOverview.totalAcres} <span className="text-sm font-medium text-gray-600">{t("farms.units.acres", "Acres")}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {farmOverview.recentFarms.length > 0 && (
+                  <div>
+                    <div className="text-xs font-semibold uppercase text-gray-500 mb-2">
+                      {t("dashboard.recently_updated_farms", "Recently Updated Farms")}
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {farmOverview.recentFarms.map((rf) => (
+                        <span
+                          key={rf._id}
+                          className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-xs text-gray-800"
+                        >
+                          <strong>{rf.farm_name}</strong> ({rf.area} {t(`farms.units.${rf.area_unit}`, rf.area_unit)})
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Disease Risk Advisory Entry Card */}
+          <div className="bg-white rounded-xl shadow-lg border border-green-100 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div
+                style={{ backgroundColor: "#dcfce7", color: "#15803d" }}
+                className="p-3 rounded-xl flex-shrink-0"
+              >
+                <ShieldAlert className="size-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  {t("dashboard.risk_card_title", "Disease Risk Advisory")}
+                </h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  {t(
+                    "dashboard.risk_card_desc",
+                    "Check weather-driven crop disease risk and preventive guidance for your city and crop."
+                  )}
+                </p>
+                {latestRisk && (
+                  <p className="text-xs text-green-800 mt-2 font-medium">
+                    {t("dashboard.last_risk_label", "Last saved assessment")}: {localizeCrop(latestRisk.crop, t)} ({latestRisk.city}) — {t(`risk.levels.${latestRisk.overall_risk_level}`, latestRisk.overall_risk_level)}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("risk")}
+              style={{ backgroundColor: "#15803d", color: "#ffffff" }}
+              className="px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-95 transition-opacity flex-shrink-0"
+            >
+              {t("dashboard.open_risk_btn", "Check Disease Risk")}
+            </button>
+          </div>
+
+          {/* Government Schemes for Farmers Widget */}
+          <div className="bg-white rounded-xl shadow-lg border border-green-100 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <div
+                style={{ backgroundColor: "#dcfce7", color: "#15803d" }}
+                className="p-3 rounded-xl flex-shrink-0"
+              >
+                <Landmark className="size-6" />
+              </div>
+              <div>
+                <h2 className="text-lg font-semibold text-gray-900">
+                  {t("dashboard.schemes_card_title", "Government Schemes for Farmers")}
+                </h2>
+                <p className="text-sm text-gray-600 mt-1">
+                  {t(
+                    "dashboard.schemes_card_desc",
+                    "Explore verified central and state agricultural schemes, check eligibility, and track your applications."
+                  )}
+                </p>
+                <div className="flex flex-wrap gap-3 text-xs text-green-800 mt-2 font-medium">
+                  <span>
+                    {t("dashboard.schemes_relevant", "Available Schemes")}: {schemesSummary.total}
+                  </span>
+                  <span>•</span>
+                  <span>
+                    {t("dashboard.schemes_saved", "Saved Schemes")}: {schemesSummary.saved}
+                  </span>
+                  <span>•</span>
+                  <span>
+                    {t("dashboard.schemes_apps", "My Applications")}: {schemesSummary.applications}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("schemes")}
+              style={{ backgroundColor: "#15803d", color: "#ffffff" }}
+              className="px-5 py-2.5 rounded-lg text-sm font-medium hover:opacity-95 transition-opacity flex-shrink-0"
+            >
+              {t("dashboard.explore_schemes_btn", "Explore Government Schemes")}
+            </button>
+          </div>
+
           {/* Weather Widget */}
           <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-xl shadow-lg p-6 text-white mb-8">
             <div className="flex items-center gap-2 mb-4">
@@ -423,6 +716,188 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </div>
         </div>
       </div>
+
+      {/* All Scans History Modal */}
+      {allScansOpen && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            backgroundColor: "rgba(0,0,0,0.5)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+            zIndex: 50,
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "#ffffff",
+              borderRadius: "16px",
+              maxWidth: "760px",
+              width: "100%",
+              maxHeight: "86vh",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              boxShadow: "0 20px 25px -5px rgba(0,0,0,0.15)",
+            }}
+          >
+            <div
+              style={{
+                padding: "18px 22px",
+                borderBottom: "1px solid #e5e7eb",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <h2 style={{ fontSize: "18px", fontWeight: 700, color: "#111827", margin: 0 }}>
+                  {t("dashboard.recent_detections")} ({allScansTotal})
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAllScansOpen(false)}
+                style={{ background: "none", border: "none", cursor: "pointer", padding: "4px" }}
+              >
+                <X className="size-5 text-gray-500" />
+              </button>
+            </div>
+
+            <div style={{ padding: "18px 22px", overflowY: "auto", flex: 1 }}>
+              {allScansError && (
+                <div
+                  style={{
+                    backgroundColor: "#fef2f2",
+                    border: "1px solid #fca5a5",
+                    color: "#991b1b",
+                    padding: "10px 12px",
+                    borderRadius: "8px",
+                    fontSize: "13px",
+                    marginBottom: "12px",
+                  }}
+                >
+                  {allScansError}
+                </div>
+              )}
+              {allScansLoading ? (
+                <div className="text-center py-8 text-gray-500">{t("common.loading", "Loading...")}</div>
+              ) : allScans.length === 0 ? (
+                <div className="text-center py-8 text-gray-500">{t("dashboard.no_recent")}</div>
+              ) : (
+                <div className="space-y-3">
+                  {allScans.map((detection) => (
+                    <div
+                      key={detection.id}
+                      className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                    >
+                      <div className="w-10 h-10 bg-gradient-to-br from-green-100 to-green-200 rounded-lg flex items-center justify-center flex-shrink-0">
+                        <Leaf className="size-5 text-green-600" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="text-gray-900 font-medium">{detection.disease}</span>
+                          {detection.severity !== "None" && (
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-xs ${getSeverityColor(
+                                detection.severity
+                              )}`}
+                            >
+                              {detection.severity}
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-sm text-gray-600">
+                          {detection.crop} • {detection.confidence}% {t("dashboard.confidence")}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-xs text-gray-500 whitespace-nowrap">
+                        <Calendar className="size-4" />
+                        <span>
+                          {(() => {
+                            const d = new Date(detection.date);
+                            return isNaN(d.getTime())
+                              ? detection.date
+                              : d.toLocaleDateString() +
+                                  " " +
+                                  d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+                          })()}
+                        </span>
+                      </div>
+                      {onAskAgriMitra && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAllScansOpen(false);
+                            onAskAgriMitra(detection.id);
+                          }}
+                          title={t("dashboard.ask_agrimitra", "Ask AgriMitra AI")}
+                          style={{ backgroundColor: "#15803d", color: "#ffffff" }}
+                          className="px-3 py-1.5 rounded-lg text-xs font-medium hover:opacity-95 transition-opacity flex items-center gap-1.5 flex-shrink-0"
+                        >
+                          <MessageSquare className="size-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {allScansTotalPages > 1 && (
+              <div
+                style={{
+                  padding: "12px 22px",
+                  borderTop: "1px solid #e5e7eb",
+                  display: "flex",
+                  justifyContent: "center",
+                  alignItems: "center",
+                  gap: "12px",
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={allScansPage <= 1 || allScansLoading}
+                  onClick={() => loadAllScans(allScansPage - 1)}
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #d1d5db",
+                    backgroundColor: "#ffffff",
+                    fontSize: "13px",
+                    cursor: allScansPage <= 1 ? "not-allowed" : "pointer",
+                    opacity: allScansPage <= 1 ? 0.5 : 1,
+                  }}
+                >
+                  {t("schemes.prev", "Previous")}
+                </button>
+                <span style={{ fontSize: "13px", fontWeight: 600 }}>
+                  {allScansPage} / {allScansTotalPages}
+                </span>
+                <button
+                  type="button"
+                  disabled={allScansPage >= allScansTotalPages || allScansLoading}
+                  onClick={() => loadAllScans(allScansPage + 1)}
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: "8px",
+                    border: "1px solid #d1d5db",
+                    backgroundColor: "#ffffff",
+                    fontSize: "13px",
+                    cursor: allScansPage >= allScansTotalPages ? "not-allowed" : "pointer",
+                    opacity: allScansPage >= allScansTotalPages ? 0.5 : 1,
+                  }}
+                >
+                  {t("schemes.next", "Next")}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

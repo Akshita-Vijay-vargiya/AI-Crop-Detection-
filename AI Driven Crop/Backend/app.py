@@ -13,9 +13,18 @@ def create_app(config_name='default'):
     CORS(app, resources={r"/*": {"origins": "*"}})
     jwt = JWTManager(app)
     
-    # MongoDB connection
-    client = MongoClient(app.config['MONGO_URI'])
-    app.db = client.get_database()
+    # MongoDB connection (ensure reliable SRV/TXT DNS on restricted Wi-Fi/hotspots)
+    mongo_uri = app.config['MONGO_URI']
+    if mongo_uri.startswith('mongodb+srv://'):
+        try:
+            import dns.resolver
+            resolver = dns.resolver.Resolver()
+            resolver.nameservers = list(dict.fromkeys(list(resolver.nameservers) + ['8.8.8.8', '1.1.1.1']))
+            dns.resolver.default_resolver = resolver
+        except Exception:
+            pass
+    client = MongoClient(mongo_uri)
+    app.db = client.get_default_database(default='ai_crop_detection')
 
     @app.before_request
     def before_request():
@@ -35,6 +44,10 @@ def create_app(config_name='default'):
     from routes.prediction import prediction_bp
     from routes.mandi import mandi_bp
     from routes.dashboard import dashboard_bp
+    from routes.chat_routes import chat_bp
+    from routes.risk_routes import risk_bp
+    from routes.farm_routes import farm_bp, crop_cycle_bp
+    from routes.scheme_routes import scheme_bp
     
     app.register_blueprint(mandi_bp, url_prefix='/api/mandi')
     app.register_blueprint(weather_bp, url_prefix='/api/weather')
@@ -44,6 +57,11 @@ def create_app(config_name='default'):
     app.register_blueprint(crops_bp, url_prefix='/api/crops')
     app.register_blueprint(prediction_bp, url_prefix='/api/predict')
     app.register_blueprint(dashboard_bp, url_prefix='/api/dashboard')
+    app.register_blueprint(chat_bp, url_prefix='/api/chat')
+    app.register_blueprint(risk_bp, url_prefix='/api/risk')
+    app.register_blueprint(farm_bp, url_prefix='/api/farms')
+    app.register_blueprint(crop_cycle_bp, url_prefix='/api/crop-cycles')
+    app.register_blueprint(scheme_bp, url_prefix='/api/schemes')
 
     # Root endpoint
     @app.route('/')

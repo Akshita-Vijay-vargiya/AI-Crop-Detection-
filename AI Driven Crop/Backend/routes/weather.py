@@ -1,45 +1,18 @@
 from flask import Blueprint, jsonify
-import requests
-from datetime import datetime
+from services.weather_client import weather_client
 
 weather_bp = Blueprint("weather", __name__)
 
-API_KEY = "2c6883cb0369ecf33872f46877ad0265"
 
 # -------------------------------
 # Current Weather
 # -------------------------------
 @weather_bp.route("/<city>", methods=["GET"])
 def get_weather(city):
-    url = f"http://api.openweathermap.org/data/2.5/weather?q={city}&appid={API_KEY}&units=metric"
-    try:
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-
-            temp = data['main']['temp']
-            condition = data['weather'][0]['description'].title()
-            humidity = data['main']['humidity']
-            pressure = data['main']['pressure']
-            wind_speed = data['wind']['speed']
-            sunrise = datetime.fromtimestamp(data['sys']['sunrise']).strftime("%I:%M %p")
-            sunset = datetime.fromtimestamp(data['sys']['sunset']).strftime("%I:%M %p")
-
-            return jsonify({
-                "city": city,
-                "temperature": f"{temp} °C",
-                "condition": condition,
-                "humidity": f"{humidity}%",
-                "pressure": f"{pressure} hPa",
-                "wind_speed": f"{wind_speed} m/s",
-                "sunrise": sunrise,
-                "sunset": sunset
-            })
-        else:
-            return jsonify({"error": "City not found"}), 404
-    except Exception as e:
-        print(f"⚠️ Weather API request failed: {str(e)}")
-        return jsonify({"error": "Weather service temporarily unavailable"}), 503
+    data, err, status = weather_client.get_current_weather(city)
+    if err:
+        return jsonify(err), status
+    return jsonify(data), 200
 
 
 # -------------------------------
@@ -47,47 +20,10 @@ def get_weather(city):
 # -------------------------------
 @weather_bp.route("/forecast/<city>", methods=["GET"])
 def get_forecast(city):
-    url = f"http://api.openweathermap.org/data/2.5/forecast?q={city}&appid={API_KEY}&units=metric"
-    try:
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            forecast_list = []
-            daily = {}
-
-            for item in data["list"]:
-                date_key = datetime.fromtimestamp(item["dt"]).strftime("%Y-%m-%d")
-                day_name = datetime.fromtimestamp(item["dt"]).strftime("%a")
-                temp = item["main"]["temp"]
-                condition = item["weather"][0]["description"].title()
-                precipitation = item.get("pop", 0) * 100
-
-                if date_key not in daily:
-                    daily[date_key] = {
-                        "day": day_name,
-                        "temps": [],
-                        "conditions": [],
-                        "precip": []
-                    }
-                daily[date_key]["temps"].append(temp)
-                daily[date_key]["conditions"].append(condition)
-                daily[date_key]["precip"].append(precipitation)
-
-            for values in daily.values():
-                forecast_list.append({
-                    "day": values["day"],
-                    "high": round(max(values["temps"])),
-                    "low": round(min(values["temps"])),
-                    "condition": max(set(values["conditions"]), key=values["conditions"].count),
-                    "precipitation": round(sum(values["precip"]) / len(values["precip"]))
-                })
-
-            return jsonify(forecast_list[:7])
-        else:
-            return jsonify({"error": "City not found"}), 404
-    except Exception as e:
-        print(f"⚠️ Weather Forecast API request failed: {str(e)}")
-        return jsonify({"error": "Weather service temporarily unavailable"}), 503
+    data, err, status = weather_client.get_daily_forecast(city, max_days=7)
+    if err:
+        return jsonify(err), status
+    return jsonify(data), 200
 
 
 # -------------------------------
@@ -95,24 +31,10 @@ def get_forecast(city):
 # -------------------------------
 @weather_bp.route("/hourly/<city>", methods=["GET"])
 def get_hourly(city):
-    url = f"http://api.openweathermap.org/data/2.5/forecast?q={city}&appid={API_KEY}&units=metric"
-    try:
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            hourly_list = []
-
-            for item in data["list"][:8]:  # next 24 hours (8 x 3h intervals)
-                hour = datetime.fromtimestamp(item["dt"]).strftime("%H:%M")
-                temp = item["main"]["temp"]
-                hourly_list.append({"hour": hour, "temp": temp})
-
-            return jsonify(hourly_list)
-        else:
-            return jsonify({"error": "City not found"}), 404
-    except Exception as e:
-        print(f"⚠️ Weather Hourly API request failed: {str(e)}")
-        return jsonify({"error": "Weather service temporarily unavailable"}), 503
+    data, err, status = weather_client.get_hourly_forecast(city, slots=8)
+    if err:
+        return jsonify(err), status
+    return jsonify(data), 200
 
 
 # -------------------------------
@@ -265,6 +187,78 @@ def crop_advisory_rules(crop, weather):
                 "message": "High humidity + rain favors boll rot.",
                 "recommendation": "Spray carbendazim, improve spacing."
             })
+
+    # Wheat
+    if crop.lower() == "wheat":
+        if humidity > 75 and 10 <= temp <= 25:
+            alerts.append({
+                "type": "Rust & Mildew Risk",
+                "severity": "warning",
+                "message": "Cool, humid weather favors Yellow/Brown Rust and Powdery Mildew.",
+                "recommendation": "Scout leaves for orange/yellow pustules and apply propiconazole if needed."
+            })
+        if precipitation > 65:
+            alerts.append({
+                "type": "Septoria & Scab Risk",
+                "severity": "warning",
+                "message": "Wet weather increases Fusarium Head Blight and Septoria blotch risk.",
+                "recommendation": "Ensure field drainage and avoid overhead irrigation."
+            })
+        if temp > 34:
+            alerts.append({
+                "type": "Heat Stress",
+                "severity": "advisory",
+                "message": "High temperature during grain fill may shrink kernels.",
+                "recommendation": "Provide light irrigation during cooler hours."
+            })
+
+    # Corn
+    if crop.lower() == "corn":
+        if humidity > 75 and precipitation > 50:
+            alerts.append({
+                "type": "Leaf Blight & Gray Leaf Spot Risk",
+                "severity": "warning",
+                "message": "Prolonged leaf wetness favors Northern Leaf Blight and Gray Leaf Spot.",
+                "recommendation": "Monitor lower leaves and apply strobilurin/triazole fungicide if lesions spread."
+            })
+        if humidity > 70 and 16 <= temp <= 26:
+            alerts.append({
+                "type": "Common Rust Risk",
+                "severity": "advisory",
+                "message": "Moderate temperatures and humidity favor Common Rust.",
+                "recommendation": "Inspect both leaf surfaces for cinnamon-brown pustules."
+            })
+        if temp > 36:
+            alerts.append({
+                "type": "Pollination Heat Stress",
+                "severity": "warning",
+                "message": "Extreme heat during tasseling/silking can reduce kernel set.",
+                "recommendation": "Maintain consistent soil moisture."
+            })
+
+    # Bell Pepper
+    if crop.lower() in ("bell_pepper", "bell pepper"):
+        if humidity > 75 or precipitation > 60:
+            alerts.append({
+                "type": "Bacterial Spot Risk",
+                "severity": "warning",
+                "message": "Warm, humid or rainy conditions favor Bacterial Spot spread.",
+                "recommendation": "Avoid overhead watering and apply copper-based preventive spray."
+            })
+        if temp > 35:
+            alerts.append({
+                "type": "Blossom Drop Risk",
+                "severity": "advisory",
+                "message": "High temperatures may cause flower drop in bell peppers.",
+                "recommendation": "Use shade nets and mulch to keep roots cool."
+            })
+        if temp < 10:
+            alerts.append({
+                "type": "Cold Stress",
+                "severity": "advisory",
+                "message": "Low night temperatures slow growth and fruit development.",
+                "recommendation": "Protect young plants with row covers."
+            })
     return alerts
           
 # -------------------------------
@@ -272,29 +266,23 @@ def crop_advisory_rules(crop, weather):
 # -------------------------------
 @weather_bp.route("/alerts/<city>/<crop>", methods=["GET"])
 def get_crop_alerts(city, crop):
-    url = f"http://api.openweathermap.org/data/2.5/forecast?q={city}&appid={API_KEY}&units=metric"
-    try:
-        response = requests.get(url, timeout=5)
-        if response.status_code == 200:
-            data = response.json()
-            alerts = []
-            for item in data["list"][:8]:  # next 24h forecast
-                rules = crop_advisory_rules(crop, item)
-                if rules:   # safety check
-                    alerts.extend(rules)
+    data, err, status = weather_client.fetch_forecast_raw(city)
+    if err:
+        return jsonify(err), status
 
-            # Deduplicate alerts
-            unique_alerts = []
-            seen = set()
-            for a in alerts:
-                key = (a["type"], a["message"])
-                if key not in seen:
-                    seen.add(key)
-                    unique_alerts.append(a)
+    alerts = []
+    for item in data.get("list", [])[:8]:  # next 24h forecast
+        rules = crop_advisory_rules(crop, item)
+        if rules:
+            alerts.extend(rules)
 
-            return jsonify(unique_alerts)
-        else:
-            return jsonify({"error": "City not found"}), 404
-    except Exception as e:
-        print(f"⚠️ Crop Alerts API request failed: {str(e)}")
-        return jsonify({"error": "Weather service temporarily unavailable"}), 503
+    # Deduplicate alerts
+    unique_alerts = []
+    seen = set()
+    for a in alerts:
+        key = (a["type"], a["message"])
+        if key not in seen:
+            seen.add(key)
+            unique_alerts.append(a)
+
+    return jsonify(unique_alerts), 200

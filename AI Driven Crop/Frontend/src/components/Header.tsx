@@ -23,9 +23,12 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
     { id: "landing", label: t("nav.home") },
     ...(isAuthenticated ? [
       { id: "dashboard", label: t("nav.dashboard") },
+      { id: "farms", label: t("nav.farms", "Farm Management") },
       { id: "detect", label: t("nav.detect") },
       { id: "weather", label: t("nav.weather") },
+      { id: "risk", label: t("nav.risk", "Disease Risk") },
       { id: "mandi", label: t("nav.mandi") },
+      { id: "schemes", label: t("nav.schemes", "Government Schemes") },
     ] : []),
     { id: "how-it-works", label: t("nav.how_it_works") },
   ];
@@ -74,26 +77,30 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm shadow-sm">
-      <nav className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
+      <nav style={{ maxWidth: "1440px", margin: "0 auto", padding: "14px 24px" }}>
+        <div className="flex items-center justify-between" style={{ gap: "24px" }}>
           {/* Logo */}
           <button
             onClick={() => handleNavigation("landing")}
-            className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+            className="flex items-center gap-2.5 hover:opacity-80 transition-opacity flex-shrink-0 whitespace-nowrap"
           >
             <div className="bg-green-600 p-2 rounded-lg">
               <Leaf className="size-6 text-white" />
             </div>
-            <span className="text-green-900">{t("header.title")}</span>
+            <span className="text-green-900 font-semibold whitespace-nowrap">{t("header.title")}</span>
           </button>
 
           {/* Desktop Menu */}
-          <div className="hidden md:flex items-center gap-8">
+          <div
+            className="hidden md:flex items-center flex-wrap"
+            style={{ gap: "20px", justifyContent: "center" }}
+          >
             {menuItems.map((item) => (
               <button
                 key={item.id}
                 onClick={() => handleNavigation(item.id)}
-                className={`relative py-2 transition-colors hover:text-green-600 ${
+                style={{ padding: "6px 2px" }}
+                className={`relative text-sm whitespace-nowrap transition-colors hover:text-green-600 ${
                   currentPage === item.id ? "text-green-600 font-semibold" : "text-gray-700"
                 }`}
               >
@@ -106,7 +113,7 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
           </div>
 
           {/* User & Lang Menu (desktop) */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden md:flex items-center flex-shrink-0" style={{ gap: "14px" }}>
             
             {/* Language Switcher */}
             <div className="relative">
@@ -144,9 +151,14 @@ export function Header({ currentPage, onNavigate }: HeaderProps) {
                       user.name
                     )}&background=10b981&color=fff&size=32`}
                     alt="User Avatar"
-                    className="w-8 h-8 rounded-full"
+                    className="w-8 h-8 rounded-full flex-shrink-0"
                   />
-                  <span className="text-sm">{user.name.trim()}</span>
+                  <span
+                    className="text-sm whitespace-nowrap"
+                    style={{ maxWidth: "160px", overflow: "hidden", textOverflow: "ellipsis" }}
+                  >
+                    {user.name.trim()}
+                  </span>
                 </button>
 
                 {open && (
