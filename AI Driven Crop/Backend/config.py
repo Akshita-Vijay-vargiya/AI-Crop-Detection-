@@ -23,7 +23,9 @@ class Config:
     WEATHER_API_KEY = os.getenv('WEATHER_API_KEY')
     
     # CORS Configuration
-    CORS_ORIGINS = os.getenv('CORS_ORIGINS', 'http://127.0.0.1:3000,http://localhost:3000').split(',')
+    CORS_ORIGINS = [
+        o.strip() for o in os.getenv('CORS_ORIGINS', 'http://127.0.0.1:3000,http://localhost:3000').split(',') if o.strip()
+    ]
     
     # Upload configuration
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16MB max file size

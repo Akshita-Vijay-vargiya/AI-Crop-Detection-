@@ -4,13 +4,24 @@ from flask_jwt_extended import JWTManager
 from pymongo import MongoClient
 from config import config
 import os
+import re
 
 def create_app(config_name='default'):
     app = Flask(__name__)
     app.config.from_object(config[config_name])
     
     # Initialize extensions
-    CORS(app, resources={r"/*": {"origins": app.config['CORS_ORIGINS']}})
+    configured_origins = app.config.get('CORS_ORIGINS', [])
+    if '*' in configured_origins:
+        cors_origins = '*'
+    else:
+        cors_origins = list(configured_origins) + [re.compile(r"^https://.*\.vercel\.app$")]
+    CORS(
+        app,
+        resources={r"/*": {"origins": cors_origins}},
+        allow_headers=["Content-Type", "Authorization"],
+        methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    )
     jwt = JWTManager(app)
     
     # MongoDB connection (ensure reliable SRV/TXT DNS on restricted Wi-Fi/hotspots)
